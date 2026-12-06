@@ -7,7 +7,7 @@ case "${1:-}" in
   --mount-exceptions) exec sh "$MODDIR/ksu-mount.sh" --apply ;;
   --diagnose) ;;
   '')
-    echo '=== HyperOS_EU2CN OS318.0.1 模块操作 ==='
+    echo '=== HyperOS_EU2CN OS318.0.2 模块操作 ==='
     echo '[音量+] 后台补齐 KernelSU 挂载例外（需兼容层及 KernelSU 作用域）'
     echo '[音量-] 显示诊断；8 秒无操作默认显示诊断'
     echo '补齐操作保留默认卸载开关、已有 Root 授权和其他配置。'
@@ -29,7 +29,7 @@ if [ ! -f "$MODDIR/diagnostics.sh" ]; then
 fi
 . "$MODDIR/diagnostics.sh"
 
-echo "=== HyperOS_EU2CN OS318.0.1 ==="
+echo "=== HyperOS_EU2CN OS318.0.2 ==="
 diag_environment
 echo
 echo "=== Selected component states ==="

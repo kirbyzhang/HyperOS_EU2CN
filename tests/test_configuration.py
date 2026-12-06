@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 from pathlib import Path
+import csv
+import re
 import shutil
 import subprocess
 import tempfile
@@ -9,6 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_module_and_embedded_compatibility_versions_match(self):
+        module = ROOT / "build/pudding-eu-localization"
+        props = dict(line.split("=", 1) for line in (module / "module.prop").read_text().splitlines() if "=" in line)
+        gradle = (ROOT / "toolsbox-hyperos3-pudding/compat/build.gradle").read_text()
+        self.assertEqual(re.search(r"versionCode\s+(\d+)", gradle).group(1), props["versionCode"])
+        self.assertEqual(re.search(r"versionName\s+'([^']+)'", gradle).group(1), props["version"])
+        evidence = (ROOT / "toolsbox-hyperos3-pudding/app/src/main/java/local/pudding/eulocalization/HookEvidence.java").read_text()
+        self.assertEqual(re.search(r'VERSION = "(\d+)"', evidence).group(1), props["versionCode"])
+        rows = list(csv.DictReader((module / "payload-manifest.tsv").read_text().splitlines(), delimiter="\t"))
+        compat = next(row for row in rows if row["package"] == "local.pudding.weathercompat")
+        self.assertEqual((compat["versionCode"], compat["versionName"]), (props["versionCode"], props["version"]))
+        cache = next(line.split("|") for line in (module / "cache-targets.tsv").read_text().splitlines()
+                     if line.startswith("local.pudding.weathercompat|"))
+        self.assertEqual((cache[2], cache[3]), (compat["sha256"], props["versionCode"]))
+
     def test_public_defaults_keep_local_repairs_without_experiments(self):
         public = (ROOT / "config/EU2CN_Config.ini").read_bytes()
         self.assertEqual(public, (ROOT / "build/pudding-eu-localization/EU2CN_Config.ini").read_bytes())

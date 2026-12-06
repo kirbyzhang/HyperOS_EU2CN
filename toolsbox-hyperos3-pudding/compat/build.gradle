@@ -10,8 +10,8 @@ android {
         applicationId 'local.pudding.weathercompat'
         minSdk 28
         targetSdk 35
-        versionCode 31801
-        versionName 'OS318.0.1'
+        versionCode 31802
+        versionName 'OS318.0.2'
     }
 
     buildTypes {

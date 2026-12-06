@@ -47,6 +47,7 @@ diag_selected_packages() {
     diag_package "NextPay" com.miui.nextpay 26.01.30.1
     diag_package "银联 TSM" com.unionpay.tsmservice.mi 01.00.57
     diag_package "PaymentService" com.xiaomi.payment 2.9.8
+    diag_wallet_geofence
   fi
   if [ -f "$MARKERS/XiaoAi" ]; then
     diag_package "小爱同学" com.miui.voiceassist 7.12.2.0318
@@ -87,6 +88,7 @@ diag_selected_packages() {
   diag_marker_package NewCall "NewCall" com.newcall 1.0.11
   diag_marker_package LockscreenMagazine "锁屏画报" com.mfashiongallery.emag 25100241
   diag_marker_package CarWith "CarWith" com.miui.carlink 4.0.1
+  diag_carwith_service
   diag_marker_package MiuiPassword "小米密码管理" com.miui.password 1.0.15
   diag_marker_package MiuiPassword "小米密码管理后端（保留已安装版本）" com.miui.passwords ""
   if [ -f "$MARKERS/DigitalKey" ]; then
@@ -95,8 +97,29 @@ diag_selected_packages() {
   fi
   diag_marker_package ThirdAppAssistant "智能应用助手" com.miui.thirdappassistant 5.9
   diag_marker_package CnXmsf "CN XMSF" com.xiaomi.xmsf 7.5.19-C
-  diag_marker_package ToolsBox "HyperOS_EU2CN 兼容层" local.pudding.weathercompat OS318.0.1
+  diag_marker_package ToolsBox "HyperOS_EU2CN 兼容层" local.pudding.weathercompat OS318.0.2
   diag_native_libraries
+}
+
+diag_wallet_geofence() {
+  wallet_state="${NVBASE:-/data/adb}/HyperOS_EU2CN-wallet-geofence"
+  wallet_status=$(cat "$wallet_state/status" 2>/dev/null)
+  [ -n "$wallet_status" ] || wallet_status=NOT_STARTED
+  echo "wallet.geofence.recovery=$wallet_status (actual position/card switching requires verification)"
+}
+
+diag_carwith_service() {
+  [ -f "$MARKERS/CarWith" ] || return
+  if [ -f "$MODDIR/system/system_ext/framework/miui.car.server.jar" ]; then
+    echo "payload.carwith.service=FILES_PRESENT (not a runtime test)"
+  else
+    echo "payload.carwith.service=MISSING"
+  fi
+  if service check MiuiCarService 2>/dev/null | grep -q '^Service MiuiCarService: found$'; then
+    echo "service.MiuiCarService=REGISTERED (car touch still requires verification)"
+  else
+    echo "service.MiuiCarService=MISSING (CarWith input injection unavailable)"
+  fi
 }
 
 diag_native_libraries() {

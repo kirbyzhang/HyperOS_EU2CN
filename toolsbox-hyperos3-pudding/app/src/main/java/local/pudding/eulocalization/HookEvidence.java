@@ -5,7 +5,7 @@ import java.util.Set;
 
 /** Bounded evidence without notification or message content; never equates a hook to business success. */
 public final class HookEvidence {
-    public static final String VERSION = "31801";
+    public static final String VERSION = "31802";
     private static final Set<String> SEEN = new HashSet<>();
     private HookEvidence() {}
     public static synchronized void record(String feature, String event) {

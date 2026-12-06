@@ -40,7 +40,7 @@ python3 scripts/package_module.py \
   --helper-dex /path/to/classes.dex \
   --apksigner "$ANDROID_HOME/build-tools/35.0.0/apksigner" \
   --aapt "$ANDROID_HOME/build-tools/35.0.0/aapt" \
-  --output releases/local-build/HyperOS_EU2CN_OS318.0.1.zip
+  --output releases/local-build/HyperOS_EU2CN_OS318.0.2.zip
 ```
 
 `--payload-root` 是包含 `system/` 的目录。脚本核对第三方载荷、兼容 APK 的包名/版本/签名和 DEX 文件，更新该次构建的兼容层清单数据，只打包允许的模块文件，不覆盖已有输出。加 `--verify-only` 可以只验证输入。

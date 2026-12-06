@@ -9,6 +9,10 @@ while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$count" -lt 120 ]; do
   count=$((count + 1))
 done
 
+if [ -f "$MARKERS/Wallet" ] && [ -f "$MODDIR/wallet-geofence-recovery.sh" ]; then
+  sh "$MODDIR/wallet-geofence-recovery.sh" watch "$MODDIR" "${NVBASE:-/data/adb}" >/dev/null 2>&1 &
+fi
+
 if sh "$MODDIR/boot-tasks.sh" apply "$MODDIR" "${NVBASE:-/data/adb}"; then
   mipush_status='lifecycle_checked (see /data/adb/pudding-eu-localization-state/lifecycle.log)'
 else

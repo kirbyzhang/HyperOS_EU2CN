@@ -205,7 +205,7 @@ version_props="$(getprop ro.build.version.incremental) $(getprop ro.product.buil
 sdk="$(getprop ro.build.version.sdk)"
 
 ui_print ""
-ui_print "- HyperOS_EU2CN OS318.0.1"
+ui_print "- HyperOS_EU2CN OS318.0.2"
 ui_print "- Device: $device_props"
 ui_print "- Build: $version_props / API $sdk"
 
@@ -296,7 +296,7 @@ mark_old_if_marker HookGoogleHome HookGoogleHome
 mark_old_if_marker NotificationFilter NotificationFilter
 
 # Extract installer metadata only. Payloads are extracted after selection.
-unzip -o "$ZIPFILE" module.prop EU2CN_Config.ini README.md service.sh uninstall.sh lifecycle.sh recovery.sh boot-tasks.sh package-records.sh cache-recovery.sh cache-targets.tsv state-lock.sh legacy-migrate.sh virtualsim-state.sh action.sh ksu-mount.sh ksu-mount-helper.dex diagnostics.sh payload-manifest.tsv native-library-manifest.tsv -d "$MODPATH" >&2 \
+unzip -o "$ZIPFILE" module.prop EU2CN_Config.ini README.md service.sh wallet-geofence-recovery.sh uninstall.sh lifecycle.sh recovery.sh boot-tasks.sh package-records.sh cache-recovery.sh cache-targets.tsv state-lock.sh legacy-migrate.sh virtualsim-state.sh action.sh ksu-mount.sh ksu-mount-helper.dex diagnostics.sh payload-manifest.tsv native-library-manifest.tsv -d "$MODPATH" >&2 \
   || abort_install "Unable to extract installer metadata"
 : > "$MODPATH/system.prop"
 
@@ -505,7 +505,12 @@ if config_enabled NewCall; then
   extract_dir system/product/overlay/MiuiNewCallSdkResOverlay.apk
 fi
 config_enabled LockscreenMagazine && extract_dir system/product/app/MiGalleryLockscreen
-config_enabled CarWith && extract_dir system/product/app/CarWith
+if config_enabled CarWith; then
+  extract_dir system/product/app/CarWith
+  # EU keeps the service loader but omits its implementation. Without it,
+  # received UIBC touches cannot be injected into the CarWith display.
+  extract_dir system/system_ext/framework/miui.car.server.jar
+fi
 if config_enabled MiuiPassword; then
   extract_dir system/product/app/MiuiPassword
   ui_print "- 保留系统已有密码管理后端及数据；本版不提供备用后端"
@@ -568,6 +573,7 @@ fi
 printf '%s\n' "OS3.0.319.0.WPCCNXM:6a445618e259bae015ec9c3d389cd8070b136de429a986cd649bae2f6330b459"   > "$MODPATH/source-build-id"
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
+set_perm "$MODPATH/wallet-geofence-recovery.sh" 0 0 0755
 set_perm "$MODPATH/uninstall.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/ksu-mount.sh" 0 0 0755

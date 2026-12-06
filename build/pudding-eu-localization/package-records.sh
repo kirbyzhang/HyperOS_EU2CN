@@ -37,8 +37,25 @@ while IFS='|' read -r pkg relative expected_sha expected_code key marker; do
   [ "$selected$old_selected" != nono ] || continue
   paths=
   if [ "$PM_READY" = 1 ]; then paths=$(pm path "$pkg" 2>/dev/null || true); fi
-  # Active APK updates remain owned by the Android installer.
-  case "$paths" in *package:/data/app/*) echo "PRESERVED_USER_UPDATE|$pkg"; continue ;; esac
+  # A newer embedded compatibility APK must be seen during the next system
+  # scan even when a previous standalone update currently shadows it. Only
+  # its exact factory parse-cache key is eligible; /data/app remains untouched
+  # and PackageManager decides which signed version to retain.
+  factory_compat_refresh=no
+  if [ "$ACTION" = install ] && [ "$selected" = yes ] \
+    && [ "$pkg" = local.pudding.weathercompat ] \
+    && [ "$relative" = system/product/app/PuddingEUCompatibility/PuddingEUCompatibility.apk ] \
+    && [ "$key" = PuddingEUCompatibility-16--1116072480 ]; then
+    factory_compat_refresh=yes
+  fi
+  # All other active APK updates remain owned by the Android installer.
+  case "$paths" in *package:/data/app/*)
+    if [ "$factory_compat_refresh" = yes ]; then
+      echo "PRESERVED_USER_UPDATE_FACTORY_CACHE_REFRESH|$pkg"
+    else
+      echo "PRESERVED_USER_UPDATE|$pkg"; continue
+    fi ;;
+  esac
   if [ "$ACTION" = install ] && [ "$selected" = yes ]; then
     [ ! -L "$MODULE/$relative" ] || exit 1
     [ "$(sha256sum "$MODULE/$relative" | cut -d ' ' -f1)" = "$expected_sha" ] || exit 1
@@ -67,7 +84,9 @@ while IFS='|' read -r pkg relative expected_sha expected_code key marker; do
     # Recheck update state immediately before touching the system parse cache.
     paths=
     if [ "$PM_READY" = 1 ]; then paths=$(pm path "$pkg" 2>/dev/null || true); fi
-    case "$paths" in *package:/data/app/*) echo "PRESERVED_USER_UPDATE|$pkg"; continue ;; esac
+    case "$paths" in *package:/data/app/*)
+      [ "$factory_compat_refresh" = yes ] || { echo "PRESERVED_USER_UPDATE|$pkg"; continue; } ;;
+    esac
     printf '%s|%s|%s|%s\n' "$ACTION" "$pkg" "$file" "$sha" >> "$BACKUP/manifest.txt"
     rm -f -- "$file"
     echo "PARSE_CACHE_REBUILD_PENDING|$pkg|$BACKUP"
